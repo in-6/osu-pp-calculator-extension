@@ -1,0 +1,6 @@
+extension/node_modules/
+extension/dist/
+wasm/target/
+vendor/rosu-pp-java/native/target/
+.tools/
+.DS_Store

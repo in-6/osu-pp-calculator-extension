@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Exo 2";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/assets/fonts/exo2-300.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Exo 2";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/exo2-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Exo 2";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/exo2-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Exo 2";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/exo2-700.woff2") format("woff2");
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Exo 2", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+    background-color: #24272d;
+    color: #f3f4f6;
+  }
+
+  /* Hide native spinners because we render custom dark-themed steppers */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+/* Understated monochrome slider matching pp calculator's clean aesthetic */
+input[type="range"].osu-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(75, 85, 99, 0.55);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].osu-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  cursor: ew-resize;
+  transition: transform 120ms ease;
+}
+
+input[type="range"].osu-slider:not(:disabled)::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+
+input[type="range"].osu-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+input[type="range"].osu-slider:disabled::-webkit-slider-thumb {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Airy translucent charcoal card matching pp calculator 1.4.0 */
+.osu-card {
+  background: rgba(55, 65, 81, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+}
+
+/* Smooth 3-dot pulse loader matching pp calculator 1.4.0 */
+@keyframes osu-dot-pulse {
+  0%, 80%, 100% {
+    transform: scale(0.55);
+    opacity: 0.45;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+}
+
+.osu-loader-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background-color: #9ca3af;
+  animation: osu-dot-pulse 1.2s infinite ease-in-out both;
+}
+
+/* Semantic osu! skill colors (used only in breakdown & SR tooltip) */
+.color-aim {
+  color: #60a5fa;
+}
+.color-speed {
+  color: #f87171;
+}
+.color-acc {
+  color: #4ade80;
+}
+.color-reading {
+  color: #c084fc;
+}
+.color-flashlight {
+  color: #e5e7eb;
+}
+.color-difficulty {
+  color: #60a5fa;
+}

@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "osu! PP Calculator (Multi-Rework)",
+  "version": "0.1.0",
+  "description": "Multi-algorithm osu! PP calculator directly in your browser (supports osu!lazer/stable, score pages, and 5 rosu-pp algorithm versions)",
+  "icons": {
+    "128": "assets/icons/icon_128.png"
+  },
+  "action": {
+    "default_icon": {
+      "128": "assets/icons/icon_128.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "osu! PP Calculator"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://osu.ppy.sh/*", "*://old.ppy.sh/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["*://*.ppy.sh/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; worker-src 'self'"
+  }
+}

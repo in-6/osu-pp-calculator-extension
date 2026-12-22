@@ -1,0 +1,32 @@
+[package]
+name = "osu-pp-wasm"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Multi-version rosu-pp WebAssembly bridge for osu! PP Calculator browser extension"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+backend-api = { path = "../vendor/rosu-pp-java/native/crates/backend-api" }
+backend-precsr-202210 = { path = "../vendor/rosu-pp-java/native/crates/backend-precsr-202210" }
+backend-202411 = { path = "../vendor/rosu-pp-java/native/crates/backend-202411" }
+backend-202502 = { path = "../vendor/rosu-pp-java/native/crates/backend-202502" }
+backend-202510 = { path = "../vendor/rosu-pp-java/native/crates/backend-202510" }
+backend-202607 = { path = "../vendor/rosu-pp-java/native/crates/backend-202607" }
+rosu_pp_meta = { package = "rosu-pp", git = "https://github.com/Apeuriox/rosu-pp.git", rev = "9a073d29611ef936b581a08d3c5b288ef5427301" }
+rosu-mods = { version = "=0.4.1", features = ["serde"] }
+serde = { version = "=1.0.219", features = ["derive"] }
+serde_json = "=1.0.140"
+serde-wasm-bindgen = "0.6.5"
+wasm-bindgen = "=0.2.100"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
