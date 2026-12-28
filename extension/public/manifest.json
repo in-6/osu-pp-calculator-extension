@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "osu! PP Calculator (Multi-Rework)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Multi-algorithm osu! PP calculator directly in your browser (supports osu!lazer/stable, score pages, and 5 rosu-pp algorithm versions)",
   "icons": {
     "128": "assets/icons/icon_128.png"

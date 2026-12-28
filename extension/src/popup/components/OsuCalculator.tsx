@@ -700,7 +700,7 @@ export function OsuCalculator({
                 <NumberStepper
                   value={adv100}
                   min={0}
-                  max={totalJudgements}
+                  max={adv300 + adv100}
                   widthClass="w-[90px]"
                   onChange={(v) => updateAdvCount("100", v)}
                 />
@@ -714,7 +714,7 @@ export function OsuCalculator({
                 <NumberStepper
                   value={adv50}
                   min={0}
-                  max={totalJudgements}
+                  max={adv300 + adv50}
                   widthClass="w-[90px]"
                   onChange={(v) => updateAdvCount("50", v)}
                 />
@@ -728,7 +728,7 @@ export function OsuCalculator({
                 <NumberStepper
                   value={advMisses}
                   min={0}
-                  max={totalJudgements}
+                  max={adv300 + advMisses}
                   widthClass="w-[90px]"
                   onChange={(v) => updateAdvCount("miss", v)}
                 />

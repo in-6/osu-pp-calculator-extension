@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useI18n } from "../../shared/i18nContext";
 
@@ -14,6 +14,11 @@ interface NumberStepperProps {
   widthClass?: string;
   ariaLabel?: string;
 }
+
+const HOLD_INITIAL_DELAY_MS = 350;
+const HOLD_REPEAT_MS = 55;
+const HOLD_FAST_REPEAT_MS = 30;
+const HOLD_FAST_AFTER_TICKS = 15;
 
 function roundToStep(val: number, step: number): number {
   const decimals = (String(step).split(".")[1] || "").length;
@@ -38,17 +43,80 @@ export function NumberStepper({
   const [draft, setDraft] = useState(formatted);
   const [focused, setFocused] = useState(false);
 
+  const latestRef = useRef({ value, min, max, step, disabled, onChange });
+  latestRef.current = { value, min, max, step, disabled, onChange };
+
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const holdCleanupRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
     if (!focused) {
       setDraft(formatted);
     }
   }, [formatted, focused]);
 
-  const applyClamped = (raw: number) => {
-    if (!onChange || disabled || !Number.isFinite(raw)) return;
-    const clamped = Math.min(max, Math.max(min, raw));
-    onChange(roundToStep(clamped, step));
-  };
+  const stopHold = useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (holdCleanupRef.current) {
+      holdCleanupRef.current();
+      holdCleanupRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (disabled) stopHold();
+  }, [disabled, stopHold]);
+
+  useEffect(() => stopHold, [stopHold]);
+
+  const stepOnce = useCallback((delta: number): boolean => {
+    const cur = latestRef.current;
+    if (cur.disabled || !cur.onChange) return false;
+    const clamped = Math.min(cur.max, Math.max(cur.min, cur.value + delta));
+    const next = roundToStep(clamped, cur.step);
+    if (next === cur.value) return false;
+    cur.onChange(next);
+    return true;
+  }, []);
+
+  const startHold = useCallback(
+    (delta: number) => (e: PointerEvent<HTMLButtonElement>) => {
+      if (e.button !== 0 || latestRef.current.disabled) return;
+      inputRef.current?.blur();
+      stopHold();
+
+      if (!stepOnce(delta)) return;
+
+      let ticks = 0;
+      const schedule = (delay: number) => {
+        holdTimerRef.current = window.setTimeout(() => {
+          if (!stepOnce(delta)) {
+            stopHold();
+            return;
+          }
+          ticks += 1;
+          schedule(ticks >= HOLD_FAST_AFTER_TICKS ? HOLD_FAST_REPEAT_MS : HOLD_REPEAT_MS);
+        }, delay);
+      };
+
+      const onGlobalStop = () => stopHold();
+      window.addEventListener("pointerup", onGlobalStop);
+      window.addEventListener("pointercancel", onGlobalStop);
+      window.addEventListener("blur", onGlobalStop);
+      holdCleanupRef.current = () => {
+        window.removeEventListener("pointerup", onGlobalStop);
+        window.removeEventListener("pointercancel", onGlobalStop);
+        window.removeEventListener("blur", onGlobalStop);
+      };
+
+      schedule(HOLD_INITIAL_DELAY_MS);
+    },
+    [stepOnce, stopHold]
+  );
 
   const handleInputChange = (rawText: string) => {
     setDraft(rawText);
@@ -75,11 +143,6 @@ export function NumberStepper({
     setDraft(formatValue ? formatValue(finalVal) : String(finalVal));
   };
 
-  const nudge = (delta: number) => {
-    if (disabled || !onChange) return;
-    applyClamped(value + delta);
-  };
-
   return (
     <div
       className={`inline-flex items-stretch overflow-hidden rounded-md border transition ${widthClass} ${
@@ -92,6 +155,7 @@ export function NumberStepper({
     >
       <div className="flex flex-1 items-center min-w-0 px-2">
         <input
+          ref={inputRef}
           type="number"
           aria-label={ariaLabel}
           disabled={disabled}
@@ -125,13 +189,19 @@ export function NumberStepper({
       </div>
 
       {!disabled && (
-        <div className="flex flex-col border-l border-white/12 w-[22px] shrink-0 bg-white/[0.04]">
+        <div className="flex flex-col border-l border-white/12 w-[22px] shrink-0 bg-white/[0.04] select-none">
           <button
             type="button"
             tabIndex={-1}
             aria-label={t.ariaIncrease}
             disabled={value >= max}
-            onClick={() => nudge(step)}
+            onPointerDown={startHold(step)}
+            onPointerUp={stopHold}
+            onPointerLeave={stopHold}
+            onPointerCancel={stopHold}
+            onClick={(e) => {
+              if (e.detail === 0) stepOnce(step);
+            }}
             className="flex-1 flex items-center justify-center text-neutral-200 hover:bg-sky-500/30 hover:text-white active:bg-sky-500/45 disabled:opacity-30 disabled:hover:bg-transparent transition"
           >
             <ChevronUp className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -141,7 +211,13 @@ export function NumberStepper({
             tabIndex={-1}
             aria-label={t.ariaDecrease}
             disabled={value <= min}
-            onClick={() => nudge(-step)}
+            onPointerDown={startHold(-step)}
+            onPointerUp={stopHold}
+            onPointerLeave={stopHold}
+            onPointerCancel={stopHold}
+            onClick={(e) => {
+              if (e.detail === 0) stepOnce(-step);
+            }}
             className="flex-1 flex items-center justify-center border-t border-white/12 text-neutral-200 hover:bg-sky-500/30 hover:text-white active:bg-sky-500/45 disabled:opacity-30 disabled:hover:bg-transparent transition"
           >
             <ChevronDown className="h-3.5 w-3.5 stroke-[2.5]" />
